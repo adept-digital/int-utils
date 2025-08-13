@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -e
+
+TOOLS_DIR="$(dirname "${BASH_SOURCE[0]}")"
+THIRD_PARTY_DIR="${TOOLS_DIR}/third-party"
+TMP_DIR="${THIRD_PARTY_DIR}/.tmp"
+
+mkdir -p "${THIRD_PARTY_DIR}"
+mkdir -p "${TMP_DIR}"
+
+confirm_delete() {
+  local TARGET="${1}"
+
+  if [[ ! -e "${TARGET}" ]]; then
+    return 0
+  fi
+
+  read -p "Delete ${TARGET}? [y/N] " -n 1 -r
+  echo
+  if [[ "${REPLY}" =~ ^[Yy]$ ]]; then
+    rm -rf "${TARGET}"
+  fi
+
+  test ! -e "${TARGET}"
+}
+
+setup_dist() {
+  local NAME="${1}"
+  local SRC="${2}"
+  local DST="${THIRD_PARTY_DIR}/${NAME}"
+  local TMP_NAME="$(basename "${SRC}")"
+  local TMP_FILE="${TMP_DIR}/${TMP_NAME}"
+
+  echo
+
+  rm -f "${TMP_FILE}"
+
+  if ! confirm_delete "${DST}"; then
+    echo "Skipping ${NAME}"
+    return
+  fi
+
+  echo "Downloading ${NAME}..."
+  curl "${SRC}" --output "${TMP_FILE}" --location
+
+  echo "Extracting ${NAME}..."
+  mkdir -p "${DST}"
+  tar -xf "${TMP_FILE}" -C "${DST}" --strip-components 1
+
+  rm -f "${TMP_FILE}"
+  echo "${NAME} done"
+}
+
+setup_git() {
+  local NAME="${1}"
+  local SRC="${2}"
+  local DST="${THIRD_PARTY_DIR}/${NAME}"
+
+  echo
+
+  if ! confirm_delete "${DST}"; then
+    echo "Skipping ${NAME}"
+    return
+  fi
+
+  echo "Downloading ${NAME}..."
+  git clone "${SRC}" "${DST}" --depth=1
+
+  echo "${NAME} done"
+}
+
+setup_dist 'wabt' 'https://github.com/WebAssembly/wabt/releases/download/1.0.37/wabt-1.0.37-ubuntu-20.04.tar.gz'
+setup_git 'wasm-spec' 'https://github.com/WebAssembly/spec'
+
+rmdir "${TMP_DIR}"

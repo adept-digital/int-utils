@@ -1,0 +1,177 @@
+#!/bin/env php
+<?php
+
+const THIRD_PARTY = __DIR__ . '/third-party';
+const WAST2JSON = THIRD_PARTY . '/wabt/bin/wast2json --no-check --debug-names';
+const TESTS = [
+    'Int32' => THIRD_PARTY . '/wasm-spec/test/core/i32.wast',
+    'Int64' => THIRD_PARTY . '/wasm-spec/test/core/i64.wast',
+];
+
+function cleanup(string $tmpDir): void
+{
+    if (!file_exists($tmpDir)) {
+        return;
+    }
+
+    $files = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($tmpDir, FilesystemIterator::CURRENT_AS_SELF),
+        RecursiveIteratorIterator::CHILD_FIRST,
+    );
+    /** @var RecursiveDirectoryIterator $file */
+    foreach ($files as $file) {
+        if ($file->isDot()) {
+            continue;
+        }
+
+        if ($file->isFile()) {
+            if (!unlink($file->getPathname())) {
+                throw new RuntimeException("Failed to clean {$file->getPathname()}");
+            }
+        } elseif ($file->isDir()) {
+            if (!rmdir($file->getPathname())) {
+                throw new RuntimeException("Failed to clean {$file->getPathname()}");
+            }
+        }
+    }
+
+    if (!rmdir($tmpDir)) {
+        throw new RuntimeException("Failed to clean {$tmpDir}");
+    }
+}
+
+function output_test_cases(string $class, object $data): void
+{
+    $method = null;
+    $argCount = 0;
+
+    echo "final class {$class}Test extends TestCase\n";
+    echo "{\n";
+
+    foreach ($data->commands as $command) {
+        if ($command->type !== 'assert_return') {
+            continue;
+        }
+
+        if ($command->action->type !== 'invoke') {
+            continue;
+        }
+
+        if ($method !== $command->action->field) {
+            if ($method !== null) {
+                output_test_function($class, $method, $argCount);
+            }
+
+            $method = $command->action->field;
+            $argCount = count($command->action->args);
+            echo "\n";
+            echo "    #[Test]\n";
+        }
+
+        $args = [
+            ...array_map(parse_value(...), $command->action->args),
+            ...array_map(parse_value(...), $command->expected),
+        ];
+
+        echo "    #[TestWith([" . join(', ', array_map(export_value(...), $args)) . "])]\n";
+    }
+
+    if ($method !== null) {
+        output_test_function($class, $method, $argCount);
+    }
+
+
+    echo "}\n";
+}
+
+function parse_value(object $value): int
+{
+    return match ($value->type) {
+        'i32' => intval($value->value) << 32 >> 32,
+        'i64' => intval(
+            bccomp($value->value, '9223372036854775807') > 0
+                ? bcsub($value->value, '18446744073709551616')
+                : $value->value,
+        ),
+    };
+}
+
+function export_value(int $value): string
+{
+    if ($value === -2_147_483_648) {
+        return 'Int32::MIN';
+    } elseif ($value === 2_147_483_647) {
+        return 'Int32::MAX';
+    } elseif ($value === PHP_INT_MIN) {
+        return 'Int64::MIN';
+    } elseif ($value === PHP_INT_MAX) {
+        return 'Int64::MAX';
+    }
+    return var_export($value, true);
+}
+
+function output_test_function(string $class, string $method, int $argCount): void
+{
+    if ($argCount === 1) {
+        echo <<<PHP
+            public function {$method}(int \$a, int \$expected): void
+            {
+                \$this->assertSame(\$expected, {$class}::{$method}(\$a));
+            }
+
+        PHP;
+    } else {
+        echo <<<PHP
+            public function {$method}(int \$a, int \$b, int \$expected): void
+            {
+                \$this->assertSame(\$expected, {$class}::{$method}(\$a, \$b));
+            }
+
+        PHP;
+    }
+}
+
+function run(string $tmpDir): void
+{
+    foreach (TESTS as $class => $source) {
+        $basename = basename($source, '.wast');
+        $target = "/{$tmpDir}/{$basename}.json";
+        exec(WAST2JSON . " {$source} -o {$target}", $output, $result);
+        if ($result !== 0) {
+            throw new RuntimeException("Failed to run wast2wasm: \n" . implode("\n", $output));
+        }
+
+        $json = file_get_contents($target);
+        if ($json === false) {
+            throw new RuntimeException("Failed to open {$target}");
+        }
+
+        $data = json_decode($json, flags: JSON_THROW_ON_ERROR);
+        if (!isset($data->commands) || !is_array($data->commands)) {
+            throw new RuntimeException('Missing or invalid commands');
+        }
+
+        output_test_cases($class, $data);
+        echo "\n";
+    }
+}
+
+if (PHP_SAPI !== 'cli') {
+    return;
+}
+
+if (!is_dir(THIRD_PARTY)) {
+    throw new RuntimeException('You must run `setup-third-party` first');
+}
+
+$tmpDir = sys_get_temp_dir() . '/' . uniqid('int-utils-');
+if (!mkdir($tmpDir, 0700, true)) {
+    throw new RuntimeException("Failed to create temp dir: {$tmpDir}");
+}
+
+try {
+    run($tmpDir);
+} finally {
+    cleanup($tmpDir);
+}
+
