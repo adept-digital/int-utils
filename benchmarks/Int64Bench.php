@@ -7,12 +7,12 @@ namespace AdeptDigital\IntUtils\Benchmarks;
 use AdeptDigital\IntUtils\Int64;
 use PhpBench\Attributes as Bench;
 
-#[Bench\BeforeClassMethods('requireAssertionsDisabled')]
+#[Bench\BeforeClassMethods('requireProductionRuntime')]
 #[Bench\BeforeMethods('init')]
 #[Bench\Groups(['int64'])]
 final class Int64Bench
 {
-    use AssertsProductionAssertions;
+    use RequiresProductionRuntime;
 
     private int $a;
     private int $b;

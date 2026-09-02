@@ -7,12 +7,12 @@ namespace AdeptDigital\IntUtils\Benchmarks;
 use AdeptDigital\IntUtils\Int32;
 use PhpBench\Attributes as Bench;
 
-#[Bench\BeforeClassMethods('requireAssertionsDisabled')]
+#[Bench\BeforeClassMethods('requireProductionRuntime')]
 #[Bench\BeforeMethods('init')]
 #[Bench\Groups(['int32'])]
 final class Int32Bench
 {
-    use AssertsProductionAssertions;
+    use RequiresProductionRuntime;
 
     private int $a;
     private int $b;

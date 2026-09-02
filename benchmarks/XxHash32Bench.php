@@ -6,13 +6,13 @@ namespace AdeptDigital\IntUtils\Benchmarks;
 
 use PhpBench\Attributes as Bench;
 
-#[Bench\BeforeClassMethods(['requireAssertionsDisabled', 'verify'])]
+#[Bench\BeforeClassMethods(['requireProductionRuntime', 'verify'])]
 #[Bench\BeforeMethods('setUp')]
 #[Bench\Groups(['algorithm', 'xxhash'])]
 #[Bench\Revs(2000)]
 final class XxHash32Bench
 {
-    use AssertsProductionAssertions;
+    use RequiresProductionRuntime;
 
     private const int PAYLOAD_SIZE = 1024;
 

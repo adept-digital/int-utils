@@ -6,8 +6,12 @@
     "runner.revs": 100000,
     "runner.iterations": 5,
     "runner.warmup": 2,
+    "runner.retry_threshold": 5,
     "runner.time_unit": "microseconds",
     "runner.php_config": {
-        "zend.assertions": "-1"
+        "zend.assertions": "-1",
+        "opcache.enable": "1",
+        "opcache.enable_cli": "1",
+        "xdebug.mode": "off"
     }
 }
