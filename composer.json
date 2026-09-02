@@ -12,7 +12,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "AdeptDigital\\IntUtils\\Tests\\": "tests/"
+            "AdeptDigital\\IntUtils\\Tests\\": "tests/",
+            "AdeptDigital\\IntUtils\\Benchmarks\\": "benchmarks/"
         }
     },
     "authors": [
@@ -25,6 +26,10 @@
         "php-64bit": ">=8.4"
     },
     "require-dev": {
-        "phpunit/phpunit": "^12"
+        "phpunit/phpunit": "^12",
+        "phpbench/phpbench": "^1.7"
+    },
+    "scripts": {
+        "bench": "phpbench run --report=aggregate"
     }
 }

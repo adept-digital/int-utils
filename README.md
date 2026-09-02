@@ -1,6 +1,6 @@
 # Integer Utilities
-Utilities for emulating WebAssembly 32-bit and 64-bit integer operations in PHP. These may be useful for porting an
-application or library from C, C++, or other languages.
+Utilities for emulating signed and unsigned, 32-bit and 64-bit integer operations in PHP. These may be useful for porting an
+application or library from C, C++, WebAssembly, or other languages.
 
 ## Requirements
 This package requires a 64-bit build of PHP 8.4 or later.
@@ -88,11 +88,20 @@ printf('%u', Int64::add(Int64::MAX, 1));
 // output: 9223372036854775808
 ```
 
+## Benchmarks
+A [PHPBench](https://github.com/phpbench/phpbench) suite covers every public operation. Assertions are compiled out (`zend.assertions=-1`) so results reflect production conditions.
+
+```shell
+composer bench
+```
+
+Override settings locally with a `phpbench.json` (see `phpbench.json.dist`). Compare against a stored run with `--ref`.
+
 ## Contributing
 All contributions are welcome. If you would like to work on a new feature, consider creating an issue before starting.
 
 ## TODO
-- Add benchmarks and benchmark on different machines.
+- Benchmark on different machines.
 - Add alternative implementations (eg: GMP, FFI, custom extension).
 - Add feature detection for alternative implementations.
 
