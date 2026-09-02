@@ -89,7 +89,7 @@ printf('%u', Int64::add(Int64::MAX, 1));
 ```
 
 ## Benchmarks
-A [PHPBench](https://github.com/phpbench/phpbench) suite covers every public operation. Assertions are compiled out (`zend.assertions=-1`) so results reflect production conditions.
+A [PHPBench](https://github.com/phpbench/phpbench) suite covers every public operation, plus xxHash32 and xxHash64 as mixed-operation workloads. Assertions are compiled out (`zend.assertions=-1`) so results reflect production conditions.
 
 ```shell
 composer bench
