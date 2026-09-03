@@ -84,6 +84,28 @@ final class Int32
     ];
 
     /**
+     * POPCNT lookup table.
+     */
+    private const array POPCNT_LOOKUP = [
+        0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4,
+        1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
+        1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
+        2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
+        1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
+        2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
+        2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
+        3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
+        1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
+        2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
+        2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
+        3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
+        2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
+        3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
+        3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
+        4, 5, 5, 6, 5, 6, 6, 7, 5, 6, 6, 7, 6, 7, 7, 8,
+    ];
+
+    /**
      * Addition with wrap-around on overflow.
      */
     public static function add(int $a, int $b): int
@@ -461,25 +483,18 @@ final class Int32
     /**
      * Population count (count one bits).
      *
-     * @todo Test algorithms in `Hacker's Delight` Chapter 5.2.
+     * @see `Hacker's Delight` Chapter 5.
      */
     public static function popcnt(int $a): int
     {
         \assert(self::isValid($a), self::rangeException());
 
-        if ($a < 0) {
-            $a &= self::MAX;
-            $r = 1;
-        } else {
-            $r = 0;
-        }
-
-        while ($a) {
-            $a &= $a - 1;
-            $r++;
-        }
-
-        return $r;
+        return (
+            self::POPCNT_LOOKUP[$a & 0xFF]
+            + self::POPCNT_LOOKUP[$a >> 8 & 0xFF]
+            + self::POPCNT_LOOKUP[$a >> 16 & 0xFF]
+            + self::POPCNT_LOOKUP[$a >> 24 & 0xFF]
+        );
     }
 
     /**
