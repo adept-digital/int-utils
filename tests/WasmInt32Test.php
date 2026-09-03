@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdeptDigital\IntUtils\Tests;
 
 use AdeptDigital\IntUtils\Int32;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -14,6 +15,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @see file://../tools/wast2test
  */
+#[CoversClass(Int32::class)]
 final class WasmInt32Test extends TestCase
 {
     #[Test]

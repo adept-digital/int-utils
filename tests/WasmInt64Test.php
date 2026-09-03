@@ -6,6 +6,7 @@ namespace AdeptDigital\IntUtils\Tests;
 
 use AdeptDigital\IntUtils\Int32;
 use AdeptDigital\IntUtils\Int64;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -15,6 +16,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @see file://../tools/wast2test
  */
+#[CoversClass(Int64::class)]
 final class WasmInt64Test extends TestCase
 {
 
