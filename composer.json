@@ -1,7 +1,7 @@
 {
     "name": "adept-digital/int-utils",
     "description": "Utilities for emulating WebAssembly 32-bit and 64-bit integer operations in PHP.",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "type": "library",
     "keywords": ["webassembly", "wasm", "integer", "unsigned", "overflow", "wrap", "rotate", "pop count", "trailing zero", "leading zero", "logical shift"],
     "license": "LGPL-3.0-or-later",
